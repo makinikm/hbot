@@ -25,5 +25,6 @@ Web ports:
 - Dashboard: http://<container-host>:8501/
 - Condor web: http://<container-host>:8088/
 - Mongo Express: http://<container-host>:28081/
+
 For the rest of exposed ports - see compose file...
 
