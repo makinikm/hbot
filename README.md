@@ -3,14 +3,14 @@
 A containerized mono-repo stack for deploying [Hummingbot](https://hummingbot.org/docs/) and its projects as a single compose with docker\podman (headless standalone).
 __Tested on deb aarch64__
 
-Repo: 
+Repo: [rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ](https://app.radicle.xyz/nodes/rosa.radicle.network/rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ)
 
-### Components and images:
+### Components - images [repos]:
 
 * Backend API - hummingbot/hummingbot-api:latest [https://github.com/hummingbot/hummingbot-api]
 * Condor - oven/bun:1 + astral-sh/uv:python3.12 [https://github.com/hummingbot/condor]
 * Gateway - hummingbot/gateway:latest [https://github.com/hummingbot/gateway]
-* Quants Lab - anaconda/miniconda:latest [https://github.com/hummingbot/condor]
+* Quants Lab - anaconda/miniconda:latest [https://github.com/hummingbot/quants-lab]
 * Dashboard - hummingbot/dashboard:latest [https://github.com/hummingbot/dashboard]
 
 Bringup:

@@ -1,0 +1,15 @@
+[submodule "hummingbot-api"]
+	path = hummingbot-api
+	url = https://github.com/hummingbot/hummingbot-api.git
+[submodule "condor"]
+	path = condor
+	url = https://github.com/hummingbot/condor.git
+[submodule "gateway"]
+	path = gateway
+	url = https://github.com/hummingbot/gateway.git
+[submodule "quants-lab"]
+	path = quants-lab
+	url = https://github.com/hummingbot/quants-lab.git
+[submodule "dashboard"]
+	path = dashboard
+	url = https://github.com/hummingbot/dashboard.git
