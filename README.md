@@ -21,7 +21,7 @@ cd hbot-stack && git submodule foreach ln -s ../.env .env
 ```
 (This also links the origin projects repo's .env files to the stack)
 
-2) Fill in the '<comment>' values in .env example file, make sure the ".env" symlink points to it
+2) Fill in the `<comment>` values in .env example file, make sure the `".env"` symlink points to it
 
 3) Build and start the stack, e.g.:
 ```
@@ -29,10 +29,10 @@ podman-compose --file=hbot-compose.yml --env-file=hbot-hummingbot.env up --build
 ```
 
 Web ports:
-- Dashboard: http://'<container-host>':8501/
-- Condor web: http://'<container-host>':8088/
-- Mongo Express: http://'<container-host>':28081/
+- Dashboard: http://`<container-host>`:8501/
+- Condor web: http://`<container-host>`:8088/
+- Mongo Express: http://`<container-host>`:28081/
 
-For the rest of exposed ports - see compose file.
-Updaiting the stack amongst serveral possible methods can be done using compose `stop`, `pull` and `up --build`, preferrably in that particular order.
+For other exposed ports - see compose file.
+Updating the containers and images among several possible methods can be done using compose `stop`, `pull` and `up --build`, preferably in that particular order.
 
