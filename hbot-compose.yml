@@ -34,7 +34,7 @@ services:
         RUN uv sync --locked
 
         COPY . .
-        COPY --from=frontend /frontend/dist ./frontend/dist
+        COPY --from=frontend --link /frontend/dist ./frontend/dist
 
         RUN uv run python -c "import kaleido; kaleido.get_chrome_sync()"
 
@@ -48,11 +48,13 @@ services:
         - ADMIN_USER_ID=${ADMIN_USER_ID}
         - USE_TAILSCALE=${USE_TAILSCALE}
         - DEPLOY_HUMMINGBOT_API=false
+        - WEB_URL=${WEB_URL}
     env_file:
       - .env
     volumes:
       - ./condor/config:/app/config
       - ./condor/logs:/app/logs
+      - condor_data:/app/data
       - condor_cache:/home/condor/.cache
     ports:
       - "8088:8088/tcp"
@@ -103,6 +105,7 @@ services:
       - BROKER_HOST=emqx
       - DATABASE_URL=${DATABASE_URL}
       - GATEWAY_URL=${GATEWAY_URL}
+      - GATEWAY_API_KEY=${GATEWAY_API_KEY}
       - HOST_PROC=/host/proc
       - HOST_DISK_PATH=/host/disk-probe
     networks:
@@ -194,7 +197,11 @@ services:
      - ./gateway/logs:/home/gateway/logs
      - ./gateway/certs:/home/gateway/certs
    environment:
+     - GATEWAY_REQUIRE_AUTH=true
+     - GATEWAY_BIND_ADDRESS=0.0.0.0
+     - GATEWAY_ENABLE_DOCS=true
      - GATEWAY_PASSPHRASE=${GATEWAY_PASSPHRASE}
+     - GATEWAY_API_KEY=${GATEWAY_API_KEY}
      - DEV=true
    env_file:
      - .env
@@ -311,5 +318,6 @@ volumes:
   emqx-log:
   emqx-etc:
   condor_cache:
+  condor_data:
   postgres-data:
   mongodb_data_ql:

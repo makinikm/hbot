@@ -1,12 +1,12 @@
 # Hummingbot - HFT Trading Harness and Stack
 
 A containerized mono-repo stack for deploying [Hummingbot](https://hummingbot.org/docs/) and its projects as a single compose with docker\podman (headless standalone).
-_Tested and targeted at aarch64_
+_Tested and targeted at linux/aarch64_
 
 
 **Repo**: [rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ](https://app.radicle.xyz/nodes/rosa.radicle.network/rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ)
 
-### Components - images  [repos]:
+### Components, images and repos:
 
 * Backend API - hummingbot/hummingbot-api:latest  [https://github.com/hummingbot/hummingbot-api]
 * Condor - oven/bun:1 + astral-sh/uv:python3.12  [https://github.com/hummingbot/condor]
@@ -23,7 +23,7 @@ Bringup:
   (This also links the origin projects repo's .env files to the stack)
 
 2) Fill in the `<comment>` values in .env example file, make sure the `".env"` symlink points to it
-   Any settings or changes for Hummingbot and components' config files should be done at this point (in each subproject's respective dirs), these are mounted as volumes into the containers at build and runtime. After the build, applying any changes to these files will require respective container restart.
+| Any settings or changes to subproject config files should be done at this point (in respective dirs), these are mounted as volumes into the containers at build and runtime. After the build, modifying these files will require respective container restart.
 
 3) Build and start the stack, e.g.:
 ```
@@ -34,7 +34,8 @@ Web ports:
 - Dashboard: `http://<container-host>:8501/`
 - Condor web: `http://<container-host>:8088/`
 - Mongo Express: `http://<container-host>:28081/`
-
 For other exposed ports - see compose file.
-Updating the stack containers and images: among several possible methods can be done using compose `stop`, `pull` and `up --build`, preferably in that particular order.
+
+Updates:
+The stack containers and images update, among several possible methods, can be done using `git submodule foreach git submodule update --remote --merge`, compose `stop`, `pull`, and `up --build`, preferably in that particular order.
 
