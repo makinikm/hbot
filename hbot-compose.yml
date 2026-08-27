@@ -223,6 +223,9 @@ services:
     volumes:
       - mongodb_data_ql:/data/db
     restart: unless-stopped
+    security_opt:
+      - seccomp:unconfined
+      - no-new-privileges:true
     healthcheck:
       test: echo 'db.runCommand("ping").ok' | mongosh --quiet ${MONGO_URI}
       interval: 30s
@@ -306,6 +309,30 @@ services:
     security_opt:
       - no-new-privileges=true
 
+  mcp-server:
+    container_name: hummingbot-mcp
+    image: hummingbot/hummingbot-mcp:latest
+    stdin_open: true
+    tty: true
+    env_file:
+      - .env
+    environment:
+      - HUMMINGBOT_API_URL=http://hummingbot-api:8000
+      - HUMMINGBOT_USERNAME=${USERNAME}
+      - HUMMINGBOT_PASSWORD=${PASSWORD}
+    volumes:
+      - hummingbot_mcp:/root/.hummingbot_mcp
+    networks:
+      - hbot-bridge
+    ports:
+      - "8100:8000/tcp"
+    depends_on:
+      hummingbot-api:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges=true
+
 
 networks:
   hbot-bridge:
@@ -321,3 +348,4 @@ volumes:
   condor_data:
   postgres-data:
   mongodb_data_ql:
+  hummingbot_mcp:

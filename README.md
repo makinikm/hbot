@@ -12,9 +12,10 @@ _Tested and targeted at linux/aarch64_
 * Condor - oven/bun:1 + astral-sh/uv:python3.12  [https://github.com/hummingbot/condor]
 * Gateway - hummingbot/gateway:latest  [https://github.com/hummingbot/gateway]
 * Quants Lab - anaconda/miniconda:latest  [https://github.com/hummingbot/quants-lab]
-* Dashboard - hummingbot/dashboard:latest  [https://github.com/hummingbot/dashboard] (officially deprecated)
+* Dashboard - hummingbot/dashboard:latest  [https://github.com/hummingbot/dashboard] (officially deprecated in favor of Condor)
+* MCP - hummingbot/hummingbot-mcp:latest  [https://github.com/hummingbot/mcp]
 
-Bringup:
+_Bringup:_
 1) Clone the repo into a dir or mount writable by the containers:
 ```
   git clone --recurse-submodules -j4 https://rosa.radicle.network/z3fEKojyzjtQxZis8Xb39ZPaCCZJ.git hbot-stack
@@ -23,19 +24,20 @@ Bringup:
   (This also links the origin projects repo's .env files to the stack)
 
 2) Fill in the `<comment>` values in .env example file, make sure the `".env"` symlink points to it
-| Any settings or changes to subproject config files should be done at this point (in respective dirs), these are mounted as volumes into the containers at build and runtime. After the build, modifying these files will require respective container restart.
+> Any settings or changes to subprojects config files should be done at this point (in respective dirs), these are mounted as volumes into the containers at build and runtime. After the build, modifying these files will require respective container restart, or rebuild.
 
 3) Build and start the stack, e.g.:
 ```
-podman-compose --file=hbot-compose.yml --env-file=hbot-hummingbot.env up --build
+docker-compose --file=hbot-compose.yml --env-file=hbot-hummingbot.env up --build
 ```
 
-Web ports:
+_Web ports:_
 - Dashboard: `http://<container-host>:8501/`
 - Condor web: `http://<container-host>:8088/`
 - Mongo Express: `http://<container-host>:28081/`
+
 For other exposed ports - see compose file.
 
-Updates:
-The stack containers and images update, among several possible methods, can be done using `git submodule foreach git submodule update --remote --merge`, compose `stop`, `pull`, and `up --build`, preferably in that particular order.
+_Updates:_
+To update the stack files, containers and images, among several possible methods, one could run `git pull`, `git submodule foreach git submodule update --remote --merge`, compose.. `stop`, `pull`, and `up --build`, preferably in that particular order.
 
