@@ -15,13 +15,13 @@ _Tested and targeted at linux/aarch64_
 * Dashboard - hummingbot/dashboard:latest  [https://github.com/hummingbot/dashboard] (officially deprecated in favor of Condor)
 * MCP - hummingbot/hummingbot-mcp:latest  [https://github.com/hummingbot/mcp]
 
-_Bringup:_
+__Bringup:__
 1) Clone the repo into a dir or mount writable by the containers:
 ```
   git clone --recurse-submodules -j4 https://rosa.radicle.network/z3fEKojyzjtQxZis8Xb39ZPaCCZJ.git hbot-stack
   cd hbot-stack && git submodule foreach ln -s ../.env .env
 ```
-  (This also links the origin projects repo's .env files to the stack)
+   (This also links the origin projects repo's .env files to the stack)
 
 2) Fill in the `<comment>` values in .env example file, make sure the `".env"` symlink points to it
 > Any settings or changes to subprojects config files should be done at this point (in respective dirs), these are mounted as volumes into the containers at build and runtime. After the build, modifying these files will require respective container restart, or rebuild.
@@ -31,13 +31,13 @@ _Bringup:_
 docker-compose --file=hbot-compose.yml --env-file=hbot-hummingbot.env up --build
 ```
 
-_Web ports:_
+__Web ports:__
 - Dashboard: `http://<container-host>:8501/`
 - Condor web: `http://<container-host>:8088/`
 - Mongo Express: `http://<container-host>:28081/`
 
 For other exposed ports - see compose file.
 
-_Updates:_
+__Updates:__
 To update the stack files, containers and images, among several possible methods, one could run `git pull`, `git submodule foreach git submodule update --remote --merge`, compose.. `stop`, `pull`, and `up --build`, preferably in that particular order.
 

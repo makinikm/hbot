@@ -13,3 +13,6 @@
 [submodule "dashboard"]
 	path = dashboard
 	url = https://github.com/hummingbot/dashboard.git
+[submodule "hummingbot-mcp"]
+	path = hummingbot-mcp
+	url = https://github.com/hummingbot/hummingbot-mcp.git
