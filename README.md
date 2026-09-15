@@ -1,6 +1,6 @@
 # Hummingbot - HFT Trading Harness and Stack
 
-A containerized mono-repo stack for deploying [Hummingbot](https://hummingbot.org/docs/) and its projects as a single compose with docker\podman (headless standalone or in VM).
+A containerized mono-repo stack for deploying [Hummingbot](https://hummingbot.org/docs/) and its projects as a single compose in docker\podman (headless standalone or VM).
 _Tested and targeted at linux/aarch64_
 
 __Repo__: [rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ](https://app.radicle.xyz/nodes/rosa.radicle.network/rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ)
