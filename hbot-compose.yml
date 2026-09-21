@@ -25,16 +25,13 @@ services:
         ENV UV_COMPILE_BYTECODE=1
         ENV PYTHONUNBUFFERED=1
 
-        RUN useradd -m -U -u 1000 condor
-        USER condor:condor
-
         WORKDIR /app
 
         COPY pyproject.toml uv.lock ./
         RUN uv sync --locked
 
-        COPY --chown=1000:1000 . .
-        COPY --from=frontend --link --chown=1000:1000 /frontend/dist ./frontend/dist
+        COPY . .
+        COPY --from=frontend --link /frontend/dist ./frontend/dist
 
         RUN uv run python -c "import kaleido; kaleido.get_chrome_sync()"
 
@@ -46,10 +43,11 @@ services:
     environment:
         - TELEGRAM_TOKEN=${TELEGRAM_TOKEN}
         - ADMIN_USER_ID=${ADMIN_USER_ID}
-        - USE_TAILSCALE=${USE_TAILSCALE}
+        - USE_TAILSCALE=${USE_TAILSCALE:-false}
         - DEPLOY_HUMMINGBOT_API=false
         - WEB_URL=${WEB_URL}
         - CONDOR_TELEMETRY=off
+        - ACP_HOST_1=${ACP_HOST_1:-host-gateway}
     env_file:
       - .env
     volumes:
@@ -59,31 +57,14 @@ services:
       - condor_cache:/home/condor/.cache
     ports:
       - "8088:8088/tcp"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+      - oclaw-acp:${ACP_HOST_1:-host-gateway}
     depends_on:
       hummingbot-api:
         condition: service_healthy
     networks:
       - hbot-bridge
-
-  dashboard:
-    container_name: dashboard
-    image: hummingbot/dashboard:latest
-    restart: unless-stopped
-    ports:
-      - "8501:8501"
-    environment:
-        - AUTH_SYSTEM_ENABLED=True
-        - BACKEND_API_HOST=hummingbot-api
-        - BACKEND_API_PORT=8000
-        - BACKEND_API_USERNAME=${USERNAME}
-        - BACKEND_API_PASSWORD=${PASSWORD}
-    env_file:
-      - .env
-    volumes:
-      - ./dashboard/credentials.yml:/home/dashboard/credentials.yml
-      - ./dashboard/frontend/pages:/home/dashboard/frontend/pages
-    networks:
-        - hbot-bridge
 
   hummingbot-api:
     container_name: hummingbot-api
@@ -129,7 +110,6 @@ services:
     security_opt:
       - no-new-privileges=true
       
-
   emqx:
     container_name: hummingbot-broker
     image: emqx:5
@@ -206,112 +186,6 @@ services:
      - DEV=true
    env_file:
      - .env
-
-  mongodb:
-    image: mongo:latest
-    container_name: mongodb
-    environment:
-      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USERNAME}
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
-      - MONGO_INITDB_DATABASE=quants_lab
-      - MONGO_URI=${MONGO_URI}
-      - GLIBC_TUNABLES=glibc.pthread.rseq=1
-    env_file:
-      - .env
-    ports:
-      - "27017:27017"
-    networks:
-      - hbot-bridge
-    volumes:
-      - mongodb_data_ql:/data/db
-    restart: unless-stopped
-    security_opt:
-      - seccomp:unconfined
-      - no-new-privileges:true
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 10s
-
-  mongo-express:
-    image: mongo-express:latest
-    container_name: mongo-express
-    environment:
-      - ME_CONFIG_MONGODB_URL=${MONGO_URI}
-      - ME_CONFIG_MONGODB_SERVER=mongodb
-      - ME_CONFIG_MONGODB_ENABLE_ADMIN="true"
-      - ME_CONFIG_MONGODB_PORT=27017
-      - ME_CONFIG_MONGODB_ADMINUSERNAME=${MONGO_ROOT_USERNAME}
-      - ME_CONFIG_MONGODB_ADMINPASSWORD=${MONGO_ROOT_PASSWORD}
-      - ME_CONFIG_BASICAUTH_ENABLED=true
-      - ME_CONFIG_BASICAUTH_USERNAME=${USERNAME}
-      - ME_CONFIG_BASICAUTH_PASSWORD=${PASSWORD}
-    env_file:
-      - .env
-    ports:
-      - "28081:8081"
-    networks:
-      - hbot-bridge
-    depends_on:
-      mongodb:
-        condition: service_healthy
-    restart: unless-stopped
-
-  quants-lab:
-    build:
-      context: ./quants-lab 
-      dockerfile_inline: |
-
-        FROM anaconda/miniconda:latest
-
-        ENV CONDA_PLUGINS_AUTO_ACCEPT_TOS=true
-        ENV CONDA_DEFAULT_ENV=quants-lab
-
-        RUN apt -U install -y libusb-1.0-0 libusb-1.0-0-dev sudo python3-dev gcc g++ build-essential && rm -rf /var/lib/apt/lists/*
-
-        WORKDIR /quants-lab
-
-        COPY environment.yml .
-
-        RUN conda env create -f environment.yml 
-        RUN conda clean -afy
-
-        SHELL ["conda", "run", "-n", "quants-lab", "/bin/bash", "-c"]
-
-        COPY core/ core/
-        COPY cli.py .
-        RUN mkdir -p app/outputs/notebooks
-
-        RUN python -m compileall core/ || true
-
-        CMD ["conda", "run", "--no-capture-output", "-n", "quants-lab", "python3", "cli.py", "serve", "--config", "template_3_periodic_reports.yml", "--port", "8800"]
-    volumes:
-      - ./quants-lab/app/outputs:/quants-lab/app/outputs
-      - ./quants-lab/config:/quants-lab/config
-      - ./quants-lab/app:/quants-lab/app
-      - ./quants-lab/research_notebooks:/quants-lab/research_notebooks
-    restart: unless-stopped
-    networks:
-      - hbot-bridge
-    ports:
-      - "8888:8888/tcp"
-      - "8800:8800/tcp"
-    environment:
-      - ENVIRONMENT=development
-      - MONGO_URI=${MONGO_URI}
-      - MONGO_DATABASE=quants_lab
-      - HUMMINGBOT_API_HOST=hummingbot-api
-      - TELEGRAM_ENABLED=true
-      - TELEGRAM_BOT_TOKEN=${TELEGRAM_TOKEN}
-      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
-      - TELEGRAM_PARSE_MODE=HTML
-      - TELEGRAM_DISABLE_NOTIFICATION=false
-    env_file:
-      - .env
-    security_opt:
-      - no-new-privileges=true
 
   mcp-server:
     container_name: hummingbot-mcp

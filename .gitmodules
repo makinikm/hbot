@@ -7,6 +7,3 @@
 [submodule "gateway"]
 	path = gateway
 	url = https://github.com/hummingbot/gateway.git
-[submodule "hummingbot-mcp"]
-	path = hummingbot-mcp
-	url = https://github.com/hummingbot/hummingbot-mcp.git

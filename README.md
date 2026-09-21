@@ -29,13 +29,14 @@ docker-compose --file=hbot-compose.yml --env-file=hbot-hummingbot.env up --build
 ```
 
 __Web ports:__
-- Dashboard: `http://<container-host>:8501/`
 - Condor web: `http://<container-host>:8088/`
 - Mongo Express: `http://<container-host>:28081/`
 
 For other exposed ports - see compose file.
 
 __Updates:__
-To update the stack files, containers and images to `latest`, among several possible methods, one could run:
-`git pull`, `git submodule foreach git submodule update --remote --merge`, compose.. `stop`, `pull`, and `up --build`, preferably in that particular order.
+
+To update the stack files, containers and images (default: `latest`), among several possible methods, one could run:
+`git pull`, `git submodule foreach git submodule update --remote --merge`, compose.. `stop`, `pull`, and `up --build`, 
+preferably in that particular order.
 
