@@ -30,7 +30,6 @@ docker-compose --file=hbot-compose.yml --env-file=hbot-hummingbot.env up --build
 
 __Web ports:__
 - Condor web: `http://<container-host>:8088/`
-- Mongo Express: `http://<container-host>:28081/`
 
 For other exposed ports - see compose file.
 
