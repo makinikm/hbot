@@ -53,6 +53,7 @@ services:
     volumes:
       - ./condor/config:/app/config
       - ./condor/logs:/app/logs
+      - ./condor/routines:/app/routines
       - condor_data:/app/data
       - condor_cache:/home/condor/.cache
     ports:
@@ -114,6 +115,16 @@ services:
     container_name: hummingbot-broker
     image: emqx:5
     restart: unless-stopped
+    env_file:
+      - .env
+    pre_start:
+      - command: sh -c 'printf "user_id,password,is_superuser\n%s,%s,false" ${BROKER_USERNAME} ${BROKER_PASSWORD} > ${BROKER_AUTH_BOOTSTRAP_FILE}'
+        environment: 
+          BROKER_USERNAME: ${BROKER_USERNAME:-admin}
+          BROKER_PASSWORD: ${BROKER_PASSWORD}
+          BROKER_AUTH_BOOTSTRAP_FILE: /opt/emqx/etc/.emqx_auth-bootstrap.csv
+        user: emqx
+        per_replica: false
     environment:
       - EMQX_NAME=emqx
       - EMQX_HOST=node1.emqx.local
@@ -121,18 +132,21 @@ services:
       - EMQX_CLUSTER__DISCOVERY_STRATEGY=static
       - EMQX_CLUSTER__STATIC__SEEDS=[emqx@node1.emqx.local]
       - EMQX_LOADED_PLUGINS="emqx_recon,emqx_retainer,emqx_management,emqx_dashboard"
+      - EMQX_AUTHENTICATION__1__MECHANISM=password_based
+      - EMQX_AUTHENTICATION__1__BACKEND=built_in_database
+      - EMQX_AUTHENTICATION__1__USER_ID_TYPE=username
+      - EMQX_AUTHENTICATION__1__BOOTSTRAP_FILE=${BROKER_AUTH_BOOTSTRAP_FILE:-/opt/emqx/etc/.emqx_auth-bootstrap.csv}
+      - EMQX_AUTHENTICATION__1__BOOTSTRAP_TYPE=plain
+      - EMQX_DASHBOARD__DEFAULT_PASSWORD=${BROKER_DASHBOARD_PASSWORD}
+      - EMQX_AUTHORIZATION__NO_MATCH=deny
     volumes:
       - emqx-data:/opt/emqx/data
       - emqx-log:/opt/emqx/log
       - emqx-etc:/opt/emqx/etc
+      - ./hummingbot-api/emqx/acl.conf:/opt/emqx/etc/acl.conf:ro
     ports:
-      - "1883:1883"  # mqtt:tcp
-      - "8883:8883"  # mqtt:tcp:ssl
-      - "8083:8083"  # mqtt:ws
-      - "8084:8084"  # mqtt:ws:ssl
-      - "8081:8081"  # http:management
+      - "127.0.0.1:1883:1883"  # mqtt:tcp
       - "18083:18083"  # http:dashboard
-      - "61613:61613"  # web-stomp gateway
     networks:
       hbot-bridge:
         aliases:

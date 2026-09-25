@@ -1,6 +1,6 @@
 # Hummingbot - HFT Trading Harness and Stack
 
-A containerized mono-repo stack for deploying [Hummingbot](https://hummingbot.org/docs/) and its projects as a single compose in docker\podman (headless standalone or VM).
+A containerized mono-repo stack for deploying [Hummingbot](https://hummingbot.org/docs/) and its projects as a single compose in docker\podman (headless standalone, edge or VM).
 _Tested and targeted at linux/aarch64_
 
 __Repo__: [rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ](https://app.radicle.xyz/nodes/rosa.radicle.network/rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ)
@@ -14,7 +14,7 @@ __Repo__: [rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ](https://app.radicle.xyz/nodes/rosa.
 
 __Bringup:__
 - Clone the repo into a dir or mount writable by the containers:
-```
+``` shell
   git clone --recurse-submodules -j4 https://rosa.radicle.network/z3fEKojyzjtQxZis8Xb39ZPaCCZJ.git hbot-stack
   cd hbot-stack && git submodule foreach ln -s ../.env .env
 ```
@@ -24,18 +24,19 @@ __Bringup:__
 > Any settings or changes to subprojects config files should be done at this point (in respective dirs), these are mounted as volumes into the containers at build and runtime. After the build, modifying these files will require respective container restart, or rebuild.
 
 - Build and start the stack, e.g.:
-```
+``` shell
 docker-compose --file=hbot-compose.yml --env-file=hbot-hummingbot.env up --build
 ```
 
 __Web ports:__
 - Condor web: `http://<container-host>:8088/`
+- MQTT Dashboard: `http://<container-host>:18083/`
 
 For other exposed ports - see compose file.
 
 __Updates:__
 
-To update the stack files, containers and images (default: `latest`), among several possible methods, one could run:
+To update the stack files, containers and images (default pinned: `latest`), among several possible methods, one could run:
 `git pull`, `git submodule foreach git submodule update --remote --merge`, compose.. `stop`, `pull`, and `up --build`, 
 preferably in that particular order.
 
