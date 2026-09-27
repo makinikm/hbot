@@ -1,7 +1,8 @@
 # Hummingbot - HFT Trading Harness and Stack
 
-A containerized mono-repo stack for deploying [Hummingbot](https://hummingbot.org/docs/) and its projects as a single compose in docker\podman (headless standalone, edge or VM).
+A containerized mono-repo stack for deploying [Hummingbot](https://hummingbot.org/docs/) and its projects as a single compose in docker\podman (headless standalone for edge or VM hosts).
 _Tested and targeted at linux/aarch64_
+> This repo and the owner are not affiliated to or in any way assosiated with the official Hummingbot project or it's developers.
 
 __Repo__: [rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ](https://app.radicle.xyz/nodes/rosa.radicle.network/rad:z3fEKojyzjtQxZis8Xb39ZPaCCZJ)
 
@@ -36,7 +37,7 @@ For other exposed ports - see compose file.
 
 __Updates:__
 
-To update the stack files, containers and images (default pinned: `latest`), among several possible methods, one could run:
+To upgrade the stack files, containers and images (default pinned: `latest`), among several possible methods, one could run:
 `git pull`, `git submodule foreach git submodule update --remote --merge`, compose.. `stop`, `pull`, and `up --build`, 
 preferably in that particular order.
 

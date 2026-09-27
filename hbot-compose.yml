@@ -51,6 +51,7 @@ services:
     env_file:
       - .env
     volumes:
+      - ./condor/config/config.yml:/app/config.yml:rw
       - ./condor/config:/app/config
       - ./condor/logs:/app/logs
       - ./condor/routines:/app/routines
